@@ -2,7 +2,7 @@
 
 **See what takes up space and track how it changes.**
 
-SpaceLens is a desktop app for exploring local storage. Scan a folder to find large files and directories, see how space is used, and compare saved scans over time.
+SpaceLens is a cross-platform desktop app for exploring local storage on Windows, Linux, and macOS. Scan a folder to find large files and directories, see how space is used, and compare saved scans over time.
 
 ![SpaceLens Explorer showing a studio library in the directory tree, interactive treemap, details panel, and contents table](docs/images/explorer.png)
 
@@ -33,9 +33,9 @@ The screenshots show four scans of the same example studio library.
 
 ## Getting started
 
-SpaceLens has been verified on **Windows x64**. Follow [Run locally](#run-locally) through `npm ci`, then run `npm run build:win` on Windows to create the installer.
+Use [Run locally](#run-locally) to start SpaceLens or build the package for your operating system.
 
-1. Run `dist/spacelens-0.1.0-setup.exe` and launch **SpaceLens** from the Start menu or desktop shortcut.
+1. Launch **SpaceLens** in development mode or open the package built for your platform.
 2. Select **Scan Folder** on Overview and choose a directory.
 3. Open **Explorer** or **Insights** when the scan completes. Scan the same folder again to compare results under **History**.
 
@@ -57,23 +57,25 @@ npm run build
 npm start
 ```
 
-On Windows, build the x64 NSIS installer with this command.
+To create a package, run the command for your target platform.
 
 ```sh
-npm run build:win
+npm run build:win    # Windows x64: NSIS (.exe)
+npm run build:linux  # Linux: AppImage, snap, deb
+npm run build:mac    # macOS: DMG
 ```
 
-The production bundles are written to `out/`. The Windows installer is written to `dist/`.
+The app bundles are written to `out/` and the platform packages to `dist/`.
 
 ## Technology and architecture
 
-SpaceLens uses Electron, React, and TypeScript, with Tailwind CSS for styling and D3 hierarchy for treemap layout. electron-vite builds the app, and electron-builder packages the Windows installer.
+SpaceLens uses Electron, React, and TypeScript, with Tailwind CSS for styling and D3 hierarchy for treemap layout. electron-vite builds the app, and electron-builder creates platform packages.
 
 The React interface calls Electron's main process through a typed preload API. A background worker scans folders without changing files. A separate worker handles SQLite, which stores completed scans and serves analysis queries.
 
 ## Testing
 
-Vitest and Testing Library cover scanning, snapshot storage, comparison queries, and UI interactions.
+Vitest and Testing Library cover scanning, snapshot storage, comparison queries, and UI interactions. Main application testing was performed on Windows x64.
 
 ```sh
 npm test
@@ -83,7 +85,6 @@ npm run lint
 
 ## Known limitations
 
-- Windows x64 is the verified platform. The unsigned installer may trigger a Windows security warning. macOS and Linux packages remain unverified.
 - Comparison uses file metadata and does not detect renames. Inaccessible files can leave a scan partial and some changes indeterminate.
 - Preparing a large comparison can take several seconds. Scanning and comparison preparation run separately.
 - Snapshot sizes reflect logical file size. Trends shows up to 100 recent scans per compatible series.
